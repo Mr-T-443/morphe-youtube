@@ -587,8 +587,13 @@ patch_apk() {
 	local tmp_files
 	tmp_files="$(pwd)/$(mktemp -d -p "$TEMP_DIR")"
 
-	local cmd="java -jar '$cli_jar' patch '$stock_input' -o '$patched_apk' -p '$patches_jar' --keystore=ks.keystore \
---keystore-entry-password=123456789 --keystore-password=123456789 --signer=jhc --keystore-entry-alias=jhc -t '$tmp_files' $patcher_args"
+	local ks_file="${KEYSTORE_FILE:-ks.keystore}"
+	local ks_pass="${KEYSTORE_PASSWORD:-123456789}"
+	local ks_entry_pass="${KEYSTORE_ENTRY_PASSWORD:-$ks_pass}"
+	local ks_alias="${KEYSTORE_ALIAS:-jhc}"
+	local ks_signer="${KEYSTORE_SIGNER:-jhc}"
+	local cmd="java -jar '$cli_jar' patch '$stock_input' -o '$patched_apk' -p '$patches_jar' --keystore='$ks_file' \
+--keystore-entry-password='$ks_entry_pass' --keystore-password='$ks_pass' --signer='$ks_signer' --keystore-entry-alias='$ks_alias' -t '$tmp_files' $patcher_args"
 
 	# TODO: remove this later
 	local cli_name

@@ -1,46 +1,60 @@
-enable-module-update = true # set this to false if you do not want to receive updates for the module
+enable-module-update = false
 parallel-jobs = 1
-
-# add 'enabled = false' for not patching a specific app or remove it from the config
-# see https://github.com/j-hc/revanced-magisk-module/blob/main/CONFIG.md for more detailed explanations
-
-# you can use rvmm-config-gen to generate a config
 
 [YouTube-Morphe]
 app-name = "YouTube"
-build-mode = "both"
+build-mode = "apk"
+arch = "arm64-v8a"
+exclusive-patches = true
+# 'GmsCore support' is automatically added by utils.sh in apk mode (46 listed + GmsCore support = 47 total)
+included-patches = """\
+  'AI channel filter' \
+  'Bypass image region restrictions' \
+  'Bypass link redirects' \
+  'Channel search' \
+  'Check watch history domain name resolution' \
+  'Comment search' \
+  'Copy text' \
+  'Disable DRC audio' \
+  'Disable QUIC protocol' \
+  'Disable Shorts resuming on startup' \
+  'Disable auto feed refresh' \
+  'Disable continue watching prompt' \
+  'Disable layout updates' \
+  'Disable rolling number animations' \
+  'Disable scrolling speed limit' \
+  'Disable sign in to TV popup' \
+  'Disable video codecs' \
+  'Download post images' \
+  'Enable Shorts scrolling in incognito' \
+  'Force original audio' \
+  'Ghost mode' \
+  'Glass menus' \
+  'Hide Shorts components' \
+  'Hide ads' \
+  'Hide related video overlay' \
+  'Loop video' \
+  'Mark as watched' \
+  'Media notification controls' \
+  'Mute button' \
+  'Open channel of live avatar' \
+  'Open links externally' \
+  'Open post images in fullscreen' \
+  'Open shared links' \
+  'Playback buffer' \
+  'Playlist search' \
+  'Reload video' \
+  'Remove background playback restrictions' \
+  'Return YouTube Dislike' \
+  'Return YouTube Username' \
+  'Sanitize sharing links' \
+  'SponsorBlock' \
+  'Spoof video streams' \
+  'Swipe controls' \
+  'Translate live chat' \
+  'Translate posts' \
+  'Video quality' \
+  """
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.youtube"
-enable-update-checks = true
-
-[Music-Morphe]
-app-name = "Music"
-build-mode = "both"
-arch = "both"
-apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
-archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.apps.youtube.music"
-enable-update-checks = true
-
-[Reddit-Morphe]
-app-name = "Reddit"
-build-mode = "apk"
-apkmirror-dlurl = "https://www.apkmirror.com/apk/redditinc/reddit/"
-archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.reddit.frontpage"
-dpi = "120-640dpi"
-enable-update-checks = true
-
-[GooglePhotos]
-build-mode = "both"
-patches-source = "RookieEnough/De-Vanced"
-rv-brand = "DeVanced"
-apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/photos/"
-archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.apps.photos"
-enable-update-checks = true
-
-[Twitter]
-patches-source = "crimera/piko"
-patches-version = "dev"
-rv-brand = "Piko"
-archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.twitter.android"
-included-patches = "'NewX: Restore Twitter branding'"
-enable-update-checks = true
+enable-update-checks = false

@@ -1,56 +1,28 @@
-# ReVanced Magisk Module
-[![Telegram](https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/rvc_magisk)
-[![CI](https://github.com/j-hc/revanced-magisk-module/actions/workflows/ci.yml/badge.svg?event=schedule)](https://github.com/j-hc/revanced-magisk-module/actions/workflows/ci.yml)
+# morphe-youtube
 
-Extensive ReVanced builder  
+Automated GitHub Actions builder for patched **YouTube** (`arm64-v8a`) APKs using official [Morphe Patches](https://github.com/MorpheApp/morphe-patches) and [Morphe CLI](https://github.com/MorpheApp/morphe-cli).
 
-Get the [latest CI release](https://github.com/j-hc/revanced-magisk-module/releases).
+## Build Configuration
 
-Use [**zygisk-detach**](https://github.com/j-hc/zygisk-detach) to detach YouTube and YT Music from Play Store if you are using magisk modules. 
+- **App:** YouTube (non-root APK, `arm64-v8a` only — unused native ABIs stripped for smaller downloads)
+- **Patches:** Exclusive mode with 47 selected patches (46 listed in `config.toml` plus `GmsCore support`, which is injected automatically in APK mode)
+- **Signing:** Signed with a private `morphe.keystore` stored in GitHub Actions Secret `MORPHE_KEYSTORE_B64` (never committed to Git)
+- **Schedule:** Checks daily for upstream Morphe patch or supported YouTube updates and only publishes a new GitHub Release when an update is available
 
-<details><summary><big>Features</big></summary>
-<ul>
- <li> Supports all present and future ReVanced apps (including projects implementing the same interface like Morphe)</li>
- <li> Receives in-app updates</li>
- <li> Can build modules and non-root APKs</li>
- <li> Updated daily with the latest versions of apps and patches</li>
- <li> Optimizes APKs and modules for size</li>
- <li> Modules</li>
-    <ul>
-     <li> handle installation of the correct version of the stock app and all that</li>
-     <li> do not trigger root detections</li>
-     <li> receive updates from Magisk/KernelSU app</li>
-     <li> recompile invalidated odex for faster usage</li>
-    </ul>
-</ul>
-</details>
+## Obtainium Setup (Android)
 
-## To include/exclude patches or patch other apps
+1. Install **Obtainium** and grant it **Install unknown apps** permission (disable battery optimization for background checks).
+2. Tap **Add App** and paste:
+   ```
+   https://github.com/Mr-T-443/morphe-youtube
+   ```
+3. Under **Filter APKs by regular expression**, enter:
+   ```
+   youtube-morphe-.*arm64-v8a\.apk
+   ```
+4. Enable **Fallback to older releases** (helpful if more apps are added later).
+5. Tap **Add**, then **Install**. Make sure **MicroG** is installed on your phone for non-root YouTube.
 
- * Star the repo :eyes:
- * Use the repo as a [template](https://github.com/new?template_name=revanced-magisk-module&template_owner=j-hc)
- * Customize [`config.toml`](./config.toml) using [rvmm-config-gen](https://j-hc.github.io/rvmm-config-gen/)
- * Run the build [workflow](../../actions/workflows/build.yml)
- * Grab your modules and APKs from [releases](../../releases)
+## Manual Trigger
 
-also see here [`CONFIG.md`](./CONFIG.md)
-
-## If you are having trouble with the classic mount method of the modules
-such as,
-- **"Reflash needed"** error after reboots
-- **"Suspicious mount detected"** warnings from root detector apps
-
-You can consider using [rvmm-zygisk-mount](https://github.com/j-hc/rvmm-zygisk-mount)
-
-## Building Locally
-### On Termux
-```console
-bash <(curl -sSf https://raw.githubusercontent.com/j-hc/revanced-magisk-module/main/build-termux.sh)
-```
-
-### On Linux
-```console
-$ git clone https://github.com/j-hc/revanced-magisk-module --depth 1
-$ cd revanced-magisk-module
-$ ./build.sh
-```
+To rebuild on demand without waiting for the daily schedule, open **Actions → Build Modules → Run workflow**.
