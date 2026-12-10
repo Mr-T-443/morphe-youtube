@@ -79,6 +79,8 @@ jobs:
               echo "'$UPDATE_CFG'"
               echo "$UPDATE_CFG" > config.json
               CFG=config.json
+            else
+              rm -f temp/skipped
             fi
           fi
           ./build.sh "$CFG"

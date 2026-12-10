@@ -1,28 +1,36 @@
 # morphe-youtube
 
-Automated GitHub Actions builder for patched **YouTube** (`arm64-v8a`) APKs using official [Morphe Patches](https://github.com/MorpheApp/morphe-patches) and [Morphe CLI](https://github.com/MorpheApp/morphe-cli).
+Automated GitHub Actions builder for patched **YouTube** and **Gboard** (`arm64-v8a`) APKs using [Morphe CLI](https://github.com/MorpheApp/morphe-cli).
 
 ## Build Configuration
 
-- **App:** YouTube (non-root APK, `arm64-v8a` only — unused native ABIs stripped for smaller downloads)
-- **Patches:** Exclusive mode with 47 selected patches (46 listed in `config.toml` plus `GmsCore support`, which is injected automatically in APK mode)
-- **Signing:** Signed with a private `morphe.keystore` stored in GitHub Actions Secret `MORPHE_KEYSTORE_B64` (never committed to Git)
-- **Schedule:** Checks daily for upstream Morphe patch or supported YouTube updates and only publishes a new GitHub Release when an update is available
+- **YouTube (`YouTube-Morphe`):** Official [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches), non-root APK (`arm64-v8a` only, unused native ABIs stripped), exclusive mode with 47 selected patches (46 listed in `config.toml` plus automatic `GmsCore support`).
+- **Gboard (`Gboard-Morphe`):** [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches), `arm64-v8a` APK with 11 excluded patches (35 enabled patches, keeping original package name with signature bypass).
+- **Signing:** Both APKs are signed with a private `morphe.keystore` stored in GitHub Actions Secret `MORPHE_KEYSTORE_B64` (never committed to Git).
+- **Schedule:** The `CI` workflow checks daily (`16:00 UTC` / `21:30 IST`) for new upstream patch releases per app and only builds and publishes whichever app(s) have an update.
 
 ## Obtainium Setup (Android)
 
-1. Install **Obtainium** and grant it **Install unknown apps** permission (disable battery optimization for background checks).
-2. Tap **Add App** and paste:
-   ```
-   https://github.com/Mr-T-443/morphe-youtube
-   ```
-3. Under **Filter APKs by regular expression**, enter:
-   ```
-   youtube-morphe-.*arm64-v8a\.apk
-   ```
-4. Enable **Fallback to older releases** (helpful if more apps are added later).
-5. Tap **Add**, then **Install**. Make sure **MicroG** is installed on your phone for non-root YouTube.
+Install **Obtainium**, grant **Install unknown apps**, and set battery usage to **Unrestricted**. Add the same repository URL (`https://github.com/Mr-T-443/morphe-youtube`) once per app:
+
+### YouTube
+- **Release options:** Keep **Fallback to older releases** **ON**.
+- **Version detection:** Turn **Use release date as version string (pseudo-version)** **ON**.
+- **APK selection → Filter links by regex:**
+  ```
+  youtube-morphe-.*arm64-v8a\.apk
+  ```
+- Install **MicroG-RE** (`https://github.com/MorpheApp/MicroG-RE`, filter `-icon-arm64-v8a\.apk$` or `-noicon-arm64-v8a\.apk$`) for non-root YouTube.
+
+### Gboard
+- **Release options:** Keep **Fallback to older releases** **ON** (important so YouTube-only releases do not break Gboard checks).
+- **Version detection:** Turn **Use release date as version string (pseudo-version)** **ON**.
+- **APK selection → Filter links by regex:**
+  ```
+  gboard-morphe-.*arm64-v8a\.apk
+  ```
 
 ## Manual Trigger
 
-To rebuild on demand without waiting for the daily schedule, open **Actions → Build Modules → Run workflow**.
+- **Build only updated apps (daily check):** Open **Actions → CI → Run workflow**.
+- **Force rebuild all apps:** Open **Actions → Build Modules → Run workflow**.

@@ -150,17 +150,20 @@ get_prebuilts() {
 			if [ "$grab_cl" = "true" ]; then echo -e "[Changelog](https://github.com/${src}/releases/tag/${tag_name})\n" >>"${cl_dir}/changelog.md"; fi
 			if [ "$REMOVE_RV_INTEGRATIONS_CHECKS" = "true" ]; then
 				local extensions_ext
-				extensions_ext=$(unzip -l "${file}" "extensions/shared.*" | grep -o "shared\..*") extensions_ext="${extensions_ext#*.}"
-				(
-					mkdir -p "${file}-zip" || return 1
-					unzip -qo "${file}" -d "${file}-zip" || return 1
-					java -cp "${BIN_DIR}/paccer.jar:${BIN_DIR}/dexlib2.jar" com.jhc.Main "${file}-zip/extensions/shared.${extensions_ext}" "${file}-zip/extensions/shared-patched.${extensions_ext}" || return 1
-					mv -f "${file}-zip/extensions/shared-patched.${extensions_ext}" "${file}-zip/extensions/shared.${extensions_ext}" || return 1
-					rm "${file}" || return 1
-					cd "${file}-zip" || abort
-					zip -0rq "${CWD}/${file}" . || return 1
-				) >&2
-				rm -r "${file}-zip" || :
+				extensions_ext=$(unzip -l "${file}" "extensions/shared.*" 2>/dev/null | grep -o "shared\..*" || true)
+				extensions_ext="${extensions_ext#*.}"
+				if [ -n "$extensions_ext" ]; then
+					(
+						mkdir -p "${file}-zip" || return 1
+						unzip -qo "${file}" -d "${file}-zip" || return 1
+						java -cp "${BIN_DIR}/paccer.jar:${BIN_DIR}/dexlib2.jar" com.jhc.Main "${file}-zip/extensions/shared.${extensions_ext}" "${file}-zip/extensions/shared-patched.${extensions_ext}" || return 1
+						mv -f "${file}-zip/extensions/shared-patched.${extensions_ext}" "${file}-zip/extensions/shared.${extensions_ext}" || return 1
+						rm "${file}" || return 1
+						cd "${file}-zip" || abort
+						zip -0rq "${CWD}/${file}" . || return 1
+					) >&2
+					rm -r "${file}-zip" || :
+				fi
 			fi
 		fi
 		echo -n "$file "
@@ -380,8 +383,8 @@ merge_splits() {
 
 # -------------------- apkmirror --------------------
 apkmirror_search() {
-	local resp="$1" dpi="$2" arch="$3" apk_bundle="$4"
-	local dlurl="" node app_table emptyCheck
+	local resp="$1" dpi="$2" arch="$3" apk_bundle="$4" want_ver="${5:-}"
+	local dlurl="" fallback_url="" node app_table emptyCheck row_ver
 
 	local apparch=('universal' 'noarch' 'arm64-v8a + armeabi-v7a')
 	if [ "$arch" != "all" ]; then
@@ -393,7 +396,12 @@ apkmirror_search() {
 		appdpi+=($dpi)
 	fi
 
-	for ((n = 1; n < 40; n++)); do
+	local require_exact=false
+	if [[ "$want_ver" == *-* ]]; then
+		require_exact=true
+	fi
+
+	for ((n = 1; n < 80; n++)); do
 		node=$($HTMLQ "div.table-row.headerFont:nth-last-child($n)" -r "span:nth-child(n+3)" <<<"$resp")
 		if [ -z "$node" ]; then break; fi
 		emptyCheck=$($HTMLQ -t -w "div.table-cell:nth-child(1) > a:nth-child(1)" <<<"$node" | xargs)
@@ -403,10 +411,23 @@ apkmirror_search() {
 		dlurl=$($HTMLQ --base https://www.apkmirror.com --attribute href "div:nth-child(1) > a:nth-child(1)" <<<"$node")
 		if isoneof "$(sed -n 6p <<<"$app_table")" "${appdpi[@]}" &&
 			isoneof "$(sed -n 4p <<<"$app_table")" "${apparch[@]}"; then
-			echo "$dlurl"
-			return 0
+			if [ "$require_exact" = true ]; then
+				row_ver=$(awk 'NF{gsub(/^[ 	]+|[ 	]+$/, ""); print; exit}' <<<"$app_table")
+				if [ "$row_ver" = "$want_ver" ] || [ "$emptyCheck" = "$want_ver" ]; then
+					echo "$dlurl"
+					return 0
+				fi
+				[ -z "$fallback_url" ] && fallback_url="$dlurl"
+			else
+				echo "$dlurl"
+				return 0
+			fi
 		fi
 	done
+	if [ -n "$fallback_url" ]; then
+		echo "$fallback_url"
+		return 0
+	fi
 	if [ "$n" -eq 2 ] && [ "$dlurl" ]; then
 		# only one apk exists, return it
 		echo "$dlurl"
@@ -423,15 +444,20 @@ dl_apkmirror() {
 	fi
 
 	if [ "$arch" = "arm-v7a" ]; then arch="armeabi-v7a"; fi
-	local resp node app_table apkmname dlurl=""
+	local resp="" node app_table apkmname dlurl="" base_ver="${version%%-*}"
 	apkmname=$($HTMLQ "h1.marginZero" --text <<<"$__APKMIRROR_RESP__")
 	apkmname="${apkmname,,}" apkmname="${apkmname// /-}" apkmname="${apkmname//[^a-z0-9-]/}"
-	url="${url}/${apkmname}-${version//./-}-release/"
-	resp=$(req "$url" -) || return 1
+	apkmname=$(sed -E 's/-+/-/g; s/^-|-$//g' <<<"$apkmname")
+	local rel_url="${url}/${apkmname}-${version//./-}-release/"
+	if [[ "$version" == *-* ]]; then
+		resp=$(req "${url}/${apkmname}-${base_ver//./-}-release/" - 2>/dev/null) || resp=$(req "$rel_url" -) || return 1
+	else
+		resp=$(req "$rel_url" -) || return 1
+	fi
 	node=$($HTMLQ "div.table-row.headerFont:nth-last-child(1)" -r "span:nth-child(n+3)" <<<"$resp")
 	if [ "$node" ]; then
 		for type in APK BUNDLE; do
-			if dlurl=$(apkmirror_search "$resp" "$dpi" "$arch" "$type"); then
+			if dlurl=$(apkmirror_search "$resp" "$dpi" "$arch" "$type" "$version"); then
 				if [ "$type" = "BUNDLE" ]; then
 					is_bundle=true
 				else is_bundle=false; fi
