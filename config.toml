@@ -72,7 +72,6 @@ excluded-patches = """\
   'Developer options' \
   'Dictionaries & Predictions' \
   'Hide Long-Press Accents' \
-  'Package Rename' \
   'Use Bluetooth Microphone' \
   'Zhuyin Bottom Row Key Sizes' \
   'Zhuyin Quick Traditional/Simplified Toggle' \
