@@ -1,3 +1,4 @@
+Gboard-Morphe: 18.8.3.1022711984-release-arm64-v8a  
 YouTube-Morphe: 21.35.448  
 
 Install [Microg](https://github.com/MorpheApp/MicroG-RE/) for non-root YouTube and YT Music APKs  
@@ -5,10 +6,9 @@ Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) to detach YouTube and
 
 [revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module)
   
-Patches: MorpheApp/morphe-patches/patches-2.6.0.mpp  
-[Changelog](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.6.0)
+Patches: jasonwu1994/Gboard-patches/patches-5.1.1.mpp  
+[Changelog](https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.1.1)
 
-CLI: MorpheApp/morphe-cli/morphe-desktop-2.7.0-all.jar    
-
-Skipped:  
-Patches: jasonwu1994/Gboard-patches/patches-5.1.0.mpp    
+CLI: MorpheApp/morphe-cli/morphe-desktop-2.8.0-all.jar  
+Patches: MorpheApp/morphe-patches/patches-2.7.0.mpp  
+[Changelog](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.7.0)  
